@@ -3,7 +3,9 @@ modules:
     - key: payguard-merge-check
       function: merge-check
       name: PayGuard payment-risk check
-      description: Flags risky payment code in pull requests, such as charges without idempotency keys, unverified webhooks and amounts trusted from the client.
+      description: Flags risky payment code in pull requests, such as charges without
+        idempotency keys, unverified webhooks and amounts trusted from the
+        client.
       triggers:
         - on-code-pushed
         - on-merge
@@ -41,8 +43,7 @@ resources:
   - key: settings
     path: src/frontend/settings.tsx
 app:
-  # Replaced automatically when you run `forge register` (see README).
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/c067bd82-2944-4895-9728-cdcb315f54e7
   runtime:
     name: nodejs24.x
 permissions:
