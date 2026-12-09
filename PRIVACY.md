@@ -17,7 +17,7 @@ This data is kept in Forge storage inside Atlassian's infrastructure. PayGuard d
 - A pull request comment containing the report, only when a user presses "Post report as comment".
 
 ## Deleting data
-Uninstalling PayGuard from the workspace removes its access. Stored settings and reports are deleted by Forge when the app is uninstalled.
+Uninstalling PayGuard from the workspace removes its access to your repositories. Stored settings and reports are handled by Atlassian Forge storage under Atlassian's data retention rules; to ask for them to be deleted sooner, open an issue (link below).
 
 ## Contact
 Questions or requests: open an issue at https://github.com/shangai2405/payguard/issues
