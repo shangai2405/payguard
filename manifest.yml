@@ -1,0 +1,53 @@
+modules:
+  bitbucket:mergeCheck:
+    - key: payguard-merge-check
+      function: merge-check
+      name: PayGuard payment-risk check
+      description: Flags risky payment code in pull requests, such as charges without idempotency keys, unverified webhooks and amounts trusted from the client.
+      triggers:
+        - on-code-pushed
+        - on-merge
+  bitbucket:repoPullRequestCard:
+    - key: payguard-pr-card
+      resource: card
+      resolver:
+        function: resolver
+      render: native
+      title: PayGuard
+  bitbucket:repoPullRequestOverviewPanel:
+    - key: payguard-pr-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: PayGuard payment-risk report
+  bitbucket:repoSettingsMenuPage:
+    - key: payguard-settings
+      resource: settings
+      resolver:
+        function: resolver
+      render: native
+      title: PayGuard
+  function:
+    - key: merge-check
+      handler: index.runMergeCheck
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: card
+    path: src/frontend/card.tsx
+  - key: panel
+    path: src/frontend/panel.tsx
+  - key: settings
+    path: src/frontend/settings.tsx
+app:
+  # Replaced automatically when you run `forge register` (see README).
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+permissions:
+  scopes:
+    - read:repository:bitbucket
+    - read:pullrequest:bitbucket
+    - write:pullrequest:bitbucket
+    - storage:app
