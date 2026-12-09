@@ -33,6 +33,7 @@ export function reportToMarkdown(report: Report): string {
   }
   const { high, medium, low } = report.counts;
   lines.push(`**Risk level:** ${report.level.toUpperCase()} (score ${report.score}/100) · ${high} high · ${medium} medium · ${low} low`);
+  lines.push('');
   lines.push(`**Payment files checked:** ${report.paymentFiles.map((f) => `\`${f}\``).join(', ')}`);
   lines.push('');
 
@@ -42,7 +43,11 @@ export function reportToMarkdown(report: Report): string {
     report.findings.forEach((f, i) => {
       const where = f.line ? `${f.file}:${f.line}` : f.file;
       lines.push(`**${i + 1}. [${LABEL[f.severity]}] ${f.title}** (\`${where}\`)`);
-      if (f.snippet) lines.push(`\`${f.snippet.replace(/`/g, "'")}\``);
+      lines.push('');
+      if (f.snippet) {
+        lines.push(`\`${f.snippet.replace(/`/g, "'")}\``);
+        lines.push('');
+      }
       lines.push(`- *Why it matters:* ${f.why}`);
       lines.push(`- *Fix:* ${f.fix}`);
       lines.push(`- *Test before merging:* ${f.chaosTest}`);
@@ -51,6 +56,7 @@ export function reportToMarkdown(report: Report): string {
   }
   if (report.truncated) {
     lines.push('_The diff was large, so only part of it was analysed._');
+    lines.push('');
   }
   lines.push('_PayGuard uses pattern checks, so treat findings as prompts for review, not proof of a bug._');
   return lines.join('\n');
