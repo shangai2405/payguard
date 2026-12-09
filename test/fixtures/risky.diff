@@ -1,0 +1,87 @@
+diff --git a/src/payments/checkout.js b/src/payments/checkout.js
+new file mode 100644
+index 0000000..7487988
+--- /dev/null
++++ b/src/payments/checkout.js
+@@ -0,0 +1,37 @@
++// Checkout flow written the quick way. PayGuard should flag several problems here.
++const Stripe = require('stripe');
++const { saveOrder } = require('../orders');
++
++const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
++
++async function createCheckout(req, res) {
++  console.log('checkout request', req.body);
++
++  const amount = parseFloat(req.body.amount);
++  const amountInPaise = amount * 100;
++
++  let intent;
++  for (let attempt = 0; attempt < 3; attempt++) {
++    try {
++      intent = await stripe.paymentIntents.create({
++        amount: amountInPaise,
++        currency: 'inr',
++        metadata: { orderId: req.body.orderId },
++      });
++      break;
++    } catch (e) {}
++  }
++
++  saveOrder({ id: req.body.orderId, intentId: intent && intent.id, status: 'pending' });
++  res.json({ clientSecret: intent && intent.client_secret });
++}
++
++async function notifyFulfilment(orderId) {
++  await fetch('https://fulfilment.example.com/payments/notify', {
++    method: 'POST',
++    headers: { 'Content-Type': 'application/json' },
++    body: JSON.stringify({ orderId }),
++  });
++}
++
++module.exports = { createCheckout, notifyFulfilment };
+diff --git a/src/payments/success.js b/src/payments/success.js
+new file mode 100644
+index 0000000..4ab21b3
+--- /dev/null
++++ b/src/payments/success.js
+@@ -0,0 +1,12 @@
++// Page the customer is redirected to after paying.
++const { getOrder, saveOrder } = require('../orders');
++
++function paymentSuccess(req, res) {
++  const order = getOrder(req.query.orderId);
++  if (req.query.status === 'success') {
++    saveOrder({ ...order, status: 'paid' });
++  }
++  res.send('Thanks for your order!');
++}
++
++module.exports = { paymentSuccess };
+diff --git a/src/payments/webhook.js b/src/payments/webhook.js
+new file mode 100644
+index 0000000..d296630
+--- /dev/null
++++ b/src/payments/webhook.js
+@@ -0,0 +1,20 @@
++// Stripe webhook handler without signature checks or de-duplication.
++const express = require('express');
++const { getOrder, saveOrder } = require('../orders');
++
++const router = express.Router();
++
++router.post('/webhooks/stripe', express.json(), (req, res) => {
++  const event = req.body;
++
++  if (event.type === 'payment_intent.succeeded') {
++    const orderId = event.data.object.metadata.orderId;
++    const order = getOrder(orderId);
++    saveOrder({ ...order, status: 'paid' });
++    // ship the order, send the receipt email, add loyalty points...
++  }
++
++  res.sendStatus(200);
++});
++
++module.exports = router;
