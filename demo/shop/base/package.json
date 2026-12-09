@@ -1,0 +1,11 @@
+{
+  "name": "payguard-demo-shop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small demo shop used to show PayGuard catching risky payment changes",
+  "main": "src/server.js",
+  "dependencies": {
+    "express": "^4.21.0",
+    "stripe": "^17.0.0"
+  }
+}
